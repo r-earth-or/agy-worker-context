@@ -1,5 +1,7 @@
 # Antigravity CLI (agy) Worker 上下文插件
 
+> 本仓库是 [cross-device-superagent](https://github.com/r-earth-or/cross-device-superagent) 的官方 Worker 插件，用于接入本机 Antigravity CLI（`agy`）。
+
 这个仓库维护 Worker 与本机 Antigravity CLI（`agy`）的接入，以及可注入执行会话的[上下文回报提示](prompts/worker-context.md)。中心持有任务，Worker 负责连接，Antigravity CLI 的执行 agent 处理实际工作。
 
 ## 接入范围
@@ -37,7 +39,7 @@
 
 ## 本地开发与验证
 
-本包没有运行时依赖（`dependencies` 为空），`prompts/` 随包发布。本地开发时，将 Worker 的 `SUPERAGENT_PLUGIN_PATHS` 指向本仓库目录即可直接加载：
+本包（`@cross-device-superagent/agy-worker-context`）在 Worker 的官方白名单里，发布必须在 GitHub Actions 中通过 `npm publish --provenance` 完成（`publishConfig.provenance` 已开启），没有运行时依赖（`dependencies` 为空），`prompts/` 随包发布。本地开发时，将 Worker 的 `SUPERAGENT_PLUGIN_PATHS` 指向本仓库目录即可直接加载：
 
 ```sh
 cd agy-worker-context
@@ -45,8 +47,10 @@ npm ci
 npm test
 ```
 
-测试使用 `test/fake-agy.mjs` 模拟 `agy acp --stdio` 与交互 `attach`，覆盖启动/续接/分叉、模型与推理等级设置、流式进度、纠偏、中止、`ask_question`、`plan_first` 硬门禁与退回重出、权限策略、环境变量脱敏、会话分页/回退/归属校验，以及通过 `superagent-core` 插件加载器与 Schema 的端到端契约检查。
+测试使用 `test/fake-agy.mjs` 模拟 `agy acp --stdio` 与交互 `attach`，覆盖启动/续接/分叉、模型与推理等级设置、流式进度、纠偏、中止、`ask_question`、`plan_first` 硬门禁与退回重出、权限策略、环境变量脱敏、会话分页/回退/归属校验，以及通过 `superagent-core` 插件加载器与 Schema 的端到端契约检查。与中心、Worker 的联调方法见 [cross-device-superagent](https://github.com/r-earth-or/cross-device-superagent) 的 README。
 
 ## 许可证
 
 [Apache-2.0](LICENSE)，版权所有 © 2026 r-earth-or。
+
+Antigravity 是 Google 的商标。本项目是独立的开源项目，与 Google 没有关联。
