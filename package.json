@@ -1,0 +1,55 @@
+{
+  "name": "@cross-device-superagent/agy-worker-context",
+  "version": "0.1.0",
+  "description": "Superagent Worker plugin for Antigravity CLI (agy)",
+  "keywords": [
+    "superagent",
+    "worker-plugin",
+    "agy",
+    "antigravity"
+  ],
+  "license": "Apache-2.0",
+  "author": "r-earth-or",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/r-earth-or/agy-worker-context.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./worker-plugin": {
+      "types": "./dist/worker-plugin.d.ts",
+      "import": "./dist/worker-plugin.js"
+    }
+  },
+  "files": [
+    "dist",
+    "prompts",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  },
+  "superagent": {
+    "apiVersion": 1,
+    "id": "agy",
+    "entry": "dist/worker-plugin.js",
+    "binary": "agy"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
