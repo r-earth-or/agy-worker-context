@@ -1,6 +1,6 @@
 {
   "name": "@cross-device-superagent/agy-worker-context",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Superagent Worker plugin for Antigravity CLI (agy)",
   "keywords": [
     "superagent",
@@ -44,6 +44,7 @@
   },
   "superagent": {
     "apiVersion": 1,
+    "minWorkerVersion": "0.2.0",
     "id": "agy",
     "entry": "dist/worker-plugin.js",
     "binary": "agy"

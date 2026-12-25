@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
 import { open, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -14,6 +14,8 @@ export const OUTLINE_COMPACT_CHARS = 3000;
 const TITLE_SCAN_BYTES = 64 * 1024;
 const TITLE_MAX_CHARS = 80;
 const LIST_MAX = 1024;
+// Keep Codex's grouped non-project sessions out of ACP workspace discovery.
+const CODEX_SCRATCH = /[/\\]Documents[/\\]Codex(?:[/\\]|$)/i;
 const TRUNCATION_MARKER = "…[truncated]";
 const TRUNCATION_MARKER_BYTES = Buffer.byteLength(TRUNCATION_MARKER);
 const CENTER_PREAMBLE = /^\s*(?:\{\s*"source"\s*:\s*"center"|# 中心派工任务)/;
@@ -386,9 +388,10 @@ export async function discoverAgyWorkspaces(
     const key = norm(resolved);
     if (seen.has(key)) continue;
     seen.add(key);
-    if (isTmpPath(resolved)) continue;
+    if (isTmpPath(resolved) || CODEX_SCRATCH.test(resolved)) continue;
     try {
-      if (statSync(resolved).isDirectory()) result.push(resolved);
+      const target = realpathSync(resolved);
+      if (!CODEX_SCRATCH.test(target) && statSync(target).isDirectory()) result.push(resolved);
     } catch {
       // Directory no longer exists.
     }

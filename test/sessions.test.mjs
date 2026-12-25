@@ -61,6 +61,26 @@ test("unwrapUserInput and summarizeTranscriptLine parse Antigravity transcript e
   assert.deepEqual(summarizeTranscriptLine({ type: "SYSTEM_MESSAGE", content: "sys" }), []);
 });
 
+test("ACP discovery leaves Documents/Codex to Codex without hiding similarly named projects", async t => {
+  const base = mkdtempSync(path.join(realNonTmpWs, ".agy-projects-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const scratch = path.join(base, "Documents", "Codex");
+  const chat = path.join(scratch, "2026-09-10", "new-chat", "work");
+  const repo = path.join(base, "Documents", "Codex-tools");
+  const alias = path.join(base, "linked");
+  mkdirSync(chat, { recursive: true });
+  mkdirSync(repo, { recursive: true });
+  symlinkSync(chat, alias, "junction");
+  const plugin = setup([
+    { sessionId: SID_1, cwd: scratch },
+    { sessionId: SID_2, cwd: chat },
+    { sessionId: SID_3, cwd: repo },
+    { sessionId: "44444444-4444-4444-8444-444444444444", cwd: alias },
+  ]);
+  t.after(() => plugin.close());
+  assert.deepEqual(await plugin.sessions.discoverWorkspaces(), [repo]);
+});
+
 test("list, discoverWorkspaces, read pagination, tail, secret redaction, and ownership gate", async () => {
   writeTranscript(SID_1, [
     { type: "USER_INPUT", content: "<USER_REQUEST>first prompt with Bearer sk-secret-12345678901234</USER_REQUEST>" },

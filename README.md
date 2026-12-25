@@ -31,7 +31,7 @@
 | `list(workspace)` | ACP `session/list` | 列出工作区下顶层会话（ID、更新时间、字节大小、标题、`resumable`）。 |
 | `read(workspace, id, {offsetBytes, limitBytes, tail})` | `transcript_full.jsonl` / `transcript.jsonl`，缺失时回退 ACP `session/load` | 优先按字节偏移分页读取本地 JSONL 日志（解包 `<USER_REQUEST>`，主动声明 `sourceFormat: "agy-jsonl"`、`offsetUnit: "bytes"`）；无日志文件时通过 ACP `session/load` 回放并按条目分页（`sourceFormat: "agy-acp-items"`、`offsetUnit: "items"`）。 |
 | `outline(workspace, id, {onAnswer?})` | 本地日志或 ACP `session/load` | 提取标题、首条/最近 5 条用户提示、压缩摘要（`CHECKPOINT`）与 `fromCenter`，并支持为本地关键词检索流式输出最终回复。 |
-| `discoverWorkspaces()` | ACP `session/list` | 按最近使用列出仍存在的非临时工作区。 |
+| `discoverWorkspaces()` | ACP `session/list` | 按最近使用列出仍存在的非临时工作区。0.1.1 起自动发现跳过 `Documents/Codex` 及其子目录，避免将 Codex 非项目会话目录单独列为项目。 |
 | `projectDocs(workspace)` | 文件系统 | README、`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、依赖清单与 `.claude`/`.agents` 下的说明文件。 |
 | `quota()` | `agy usage --json` | 主动上报 Gemini 与 Claude/GPT 分组的 5 小时（`primary`）与周（`secondary`）已用/剩余百分比、重置时间（`resetsAt`）及可用状态。 |
 
