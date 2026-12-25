@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import type { AcpClient } from "./acp-client.js";
-import { childEnv, clip, killChild, sameWorkspacePath, sanitizeSecrets, sliceBytes, spawnExecutable, UUID_PATTERN } from "./util.js";
+import { childEnv, clip, killChild, normalizeWorkspaceKey, sameWorkspacePath, sanitizeSecrets, sliceBytes, spawnExecutable, UUID_PATTERN } from "./util.js";
 
 export const SESSION_READ_MAX_BYTES = 64 * 1024;
 export const OUTLINE_PROMPT_CHARS = 300;
@@ -367,8 +367,10 @@ export async function discoverAgyWorkspaces(
 ): Promise<string[]> {
   const maxSessions = options.maxSessions ?? 500;
   const raw = await listAcpSessionsRaw(client, undefined, maxSessions);
-  const tmpRoots = new Set(["/tmp", path.resolve(os.tmpdir())]);
+  const tmpRoots = new Set([path.resolve("/tmp"), path.resolve(os.tmpdir())]);
   if (process.env.TMPDIR) tmpRoots.add(path.resolve(process.env.TMPDIR));
+  // macOS exposes /var and /tmp as aliases of /private/var and /private/tmp.
+  for (const root of [...tmpRoots]) tmpRoots.add(normalizeWorkspaceKey(root));
   const norm = (value: string) => process.platform === "win32" ? value.toLowerCase() : value;
   const isTmpPath = (cwd: string) => {
     const candidate = norm(cwd);
@@ -391,7 +393,7 @@ export async function discoverAgyWorkspaces(
     if (isTmpPath(resolved) || CODEX_SCRATCH.test(resolved)) continue;
     try {
       const target = realpathSync(resolved);
-      if (!CODEX_SCRATCH.test(target) && statSync(target).isDirectory()) result.push(resolved);
+      if (!isTmpPath(target) && !CODEX_SCRATCH.test(target) && statSync(target).isDirectory()) result.push(resolved);
     } catch {
       // Directory no longer exists.
     }

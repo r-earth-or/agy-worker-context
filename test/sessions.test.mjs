@@ -61,6 +61,32 @@ test("unwrapUserInput and summarizeTranscriptLine parse Antigravity transcript e
   assert.deepEqual(summarizeTranscriptLine({ type: "SYSTEM_MESSAGE", content: "sys" }), []);
 });
 
+test("discovery excludes a temporary directory through both its real path and aliases", async t => {
+  const base = mkdtempSync(path.join(realNonTmpWs, ".agy-temp-"));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const temp = path.join(base, "temp");
+  const project = path.join(temp, "project");
+  const sibling = path.join(base, "temp-project");
+  const alias = path.join(base, "alias");
+  mkdirSync(project, { recursive: true });
+  mkdirSync(sibling);
+  symlinkSync(temp, alias, "junction");
+  symlinkSync(project, path.join(base, "linked"), "junction");
+  const previous = process.env.TMPDIR;
+  process.env.TMPDIR = alias;
+  t.after(() => {
+    if (previous === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = previous;
+  });
+  const plugin = setup([
+    { sessionId: SID_1, cwd: project },
+    { sessionId: SID_2, cwd: path.join(base, "linked") },
+    { sessionId: SID_3, cwd: sibling },
+  ]);
+  t.after(() => plugin.close());
+  assert.deepEqual(await plugin.sessions.discoverWorkspaces(), [sibling]);
+});
+
 test("ACP discovery leaves Documents/Codex to Codex without hiding similarly named projects", async t => {
   const base = mkdtempSync(path.join(realNonTmpWs, ".agy-projects-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));

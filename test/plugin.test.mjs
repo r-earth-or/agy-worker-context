@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
@@ -314,7 +314,7 @@ test("attach passes --conversation, non-persisted --settings allow rule, model, 
   assert.equal(code, 0);
   const attachEv = events().find(e => e.kind === "attach");
   assert.deepEqual(attachEv.env, {});
-  assert.equal(attachEv.cwd, workspace);
+  assert.equal(realpathSync(attachEv.cwd), realpathSync(workspace));
   assert.equal(attachEv.argv[attachEv.argv.indexOf("--conversation") + 1], SESSION);
   assert.equal(attachEv.argv[attachEv.argv.indexOf("--model") + 1], "gemini-4-neon-high");
   const settings = JSON.parse(attachEv.argv[attachEv.argv.indexOf("--settings") + 1]);
